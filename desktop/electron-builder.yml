@@ -1,0 +1,102 @@
+appId: com.helixai.desktop
+productName: HelixAI Desktop
+copyright: Copyright © 2024 HelixAI Team
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+
+# Bundle the Python backend with the app
+extraResources:
+  - from: "../orchestrator"
+    to: "backend/orchestrator"
+    filter:
+      - "**/*.py"
+      - "!**/__pycache__"
+      - "!**/*.pyc"
+  - from: "../workers"
+    to: "backend/workers"
+    filter:
+      - "**/*.py"
+      - "!**/__pycache__"
+      - "!**/*.pyc"
+  - from: "../config"
+    to: "backend/config"
+    filter:
+      - "**/*.py"
+      - "!**/__pycache__"
+  - from: "../plugins"
+    to: "backend/plugins"
+    filter:
+      - "**/*.py"
+      - "**/*.json"
+      - "!**/__pycache__"
+  - from: "../requirements.txt"
+    to: "backend/requirements.txt"
+  - from: "../.env.example"
+    to: "backend/.env.example"
+    filter:
+      - "**/*"
+
+# ASAR archive settings
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - "**/node_modules/sharp/**"
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: HelixAI
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  icon: build/icon.icns
+  category: public.app-category.developer-tools
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+    - target: rpm
+      arch: [x64]
+  icon: build/icons
+  category: Development
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+  desktop:
+    StartupNotify: true
+    Terminal: false
+    Categories: Development;IDE;
+
+publish:
+  provider: github
+  releaseType: release

@@ -1,0 +1,46 @@
+# Prometheus configuration for HelixAI
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Orchestrator metrics
+  - job_name: 'helixai-orchestrator'
+    static_configs:
+      - targets: ['host.docker.internal:8000']
+    metrics_path: /metrics
+    scrape_interval: 5s
+
+  # Worker metrics (health endpoints with Prometheus format)
+  - job_name: 'helixai-workers'
+    static_configs:
+      - targets: 
+          - 'host.docker.internal:8080'  # Dummy worker
+          - 'host.docker.internal:8081'  # LLM worker
+          - 'host.docker.internal:8082'  # Tool worker
+          - 'host.docker.internal:8083'  # RAG worker
+          - 'host.docker.internal:8084'  # Voice worker
+    metrics_path: /metrics
+    scrape_interval: 10s
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Redis exporter (optional)
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  # PostgreSQL exporter (optional)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']

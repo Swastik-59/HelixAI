@@ -1,0 +1,20 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# Focus on real errors (undefined names, syntax) not style for legacy code.
+# E9/F63/F7/F82 catch serious bugs; ignoring format violations for now.
+select = [
+    "E9",   # Runtime errors (SyntaxError, IndentationError, etc.)
+    "F63",  # Invalid print/raise statements
+    "F7",   # Syntax errors in type comments
+    "F82",  # Undefined names
+]
+ignore = [
+    "E501",  # Line too long (legacy code has many)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Allow imports at non-top-of-file in workers (common pattern with dotenv)
+"workers/**" = ["E402"]
